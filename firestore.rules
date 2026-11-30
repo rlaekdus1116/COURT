@@ -1,0 +1,20 @@
+rules_version = '2';
+// court-ae96f 프로젝트 공용 규칙 — 억울이(COURT)·인생설계(lifecurve)·선택(selection)·100억(tripbag)·실업도시(unemployment-city)·태평양(pacifictrip)
+// 앱이 쓰는 컬렉션만 열고 나머지는 전부 차단, 문서 하나에 넣을 수 있는 항목 수 제한
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function ok() { return request.resource.data.keys().size() <= 300; }
+    function open(c) { return c in ['students', 'live', 'life_students', 'ucPlayers', 'ucState', 'ocRooms']; }
+
+    match /{c}/{id} {
+      allow read: if open(c);
+      allow create, update: if open(c) && id.size() <= 120 && ok();
+      allow delete: if open(c);
+    }
+    match /ocRooms/{code}/{sub}/{id} {
+      allow read: if sub in ['notebooks', 'posts'];
+      allow create, update: if sub in ['notebooks', 'posts'] && ok();
+      allow delete: if sub in ['notebooks', 'posts'];
+    }
+  }
+}
